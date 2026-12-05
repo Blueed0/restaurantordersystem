@@ -1,7 +1,7 @@
 # Şehir Hastanesi — Grupi 2
 
 Packet Tracer dosyası: `Sehir-Hastanesi.pkt`  
-**Packet Tracer 9.0** veya daha yenisiyle aç. 8.2 bu dosyayı açmaz.
+**Packet Tracer 8.2.0** veya daha yenisiyle aç (8.2.0, 8.2.1, 8.2.2 ve 9).
 
 Açınca kip **Realtime** olsun. DHCP için 15–20 saniye bekle. Sığmazsa **View → Zoom Out**.
 
