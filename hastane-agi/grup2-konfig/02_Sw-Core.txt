@@ -1,8 +1,8 @@
 ! ============================================================
 ! 02_Sw-Core.txt
 ! Cihaz: Sw-Core (2960-24TT)
-! Nasıl: CLI → enable → olduğu gibi yapıştır
-! Not: Bolum switch baglantilari TRUNK, AP access VLAN 80
+! Onemli: Bolum switch kablolari ACCESS (orijinal topoloji).
+!         Sadece Gi0/1 (RouterRS) TRUNK.
 ! ============================================================
 enable
 configure terminal
@@ -35,7 +35,6 @@ line vty 0 15
  exec-timeout 5 0
  exit
 !
-! --- 8 VLAN ---
 vlan 10
  name DOKTER
 vlan 20
@@ -54,7 +53,6 @@ vlan 80
  name WIFI
 exit
 !
-! --- Router'a trunk (Gi0/1) ---
 interface GigabitEthernet0/1
  description TRUNK-RouterRS
  switchport mode trunk
@@ -62,66 +60,74 @@ interface GigabitEthernet0/1
  no shutdown
  exit
 !
-! --- Bolum switch'lerine trunk ---
 interface FastEthernet0/1
- description TRUNK-SW-PWR
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ description SW-PWR
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
  no shutdown
  exit
 !
 interface FastEthernet0/2
- description TRUNK-SW-ADM
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ description SW-ADM
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
  no shutdown
  exit
 !
 interface FastEthernet0/3
- description TRUNK-SW-LAB
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ description SW-LAB
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
  no shutdown
  exit
 !
 interface FastEthernet0/4
- description TRUNK-SW-Dokter
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ description SW-Dokter
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
  no shutdown
  exit
 !
 interface FastEthernet0/5
- description TRUNK-SW-CCTV
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ description SW-CCTV
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
  no shutdown
  exit
 !
 interface FastEthernet0/6
- description TRUNK-SW-APT
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ description SW-APT
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
  no shutdown
  exit
 !
-interface FastEthernet0/8
- description TRUNK-SW-SRV
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,70,80
- no shutdown
- exit
-!
-! --- Access Point access VLAN 80 ---
 interface FastEthernet0/7
- description ACCESS-AccessPoint0-VLAN80
+ description AccessPoint0
  switchport mode access
  switchport access vlan 80
  spanning-tree portfast
  no shutdown
  exit
 !
-! --- Yonetim IP VLAN 70 ---
+interface FastEthernet0/8
+ description SW-SRV
+ switchport mode access
+ switchport access vlan 70
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface GigabitEthernet0/2
+ shutdown
+ exit
+!
 interface Vlan1
  no ip address
  shutdown
@@ -137,9 +143,3 @@ ip default-gateway 192.168.2.193
 !
 end
 write memory
-!
-! Kontrol:
-! show vlan brief
-! show interfaces trunk
-! show cdp neighbors
-! show ip interface brief

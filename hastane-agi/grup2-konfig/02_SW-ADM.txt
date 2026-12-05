@@ -1,8 +1,8 @@
 ! ============================================================
 ! 02_SW-ADM.txt
-! Cihaz: SW-ADM (2960-24TT)
-! Nasıl: CLI → enable → olduğu gibi yapıştır
-! Uplink: FastEthernet0/1 <-> Sw-Core (mevcut kablo)
+! Cihaz: SW-ADM
+! Uplink ACCESS (Sw-Core tarafinda dogru VLAN var).
+! Bu switch sadece L2 uzatma; PC portlari da VLAN 1.
 ! ============================================================
 enable
 configure terminal
@@ -35,7 +35,6 @@ line vty 0 15
  exec-timeout 5 0
  exit
 !
-! --- 8 VLAN ---
 vlan 10
  name DOKTER
 vlan 20
@@ -54,19 +53,18 @@ vlan 80
  name WIFI
 exit
 !
-! --- Sw-Core'a trunk ---
 interface FastEthernet0/1
- description TRUNK-Sw-Core
- switchport mode trunk
- switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ description UPLINK-Sw-Core
+ switchport mode access
+ switchport access vlan 1
+ spanning-tree portfast
  no shutdown
  exit
 !
-! --- Access portlar (uc cihazlar) ---
 interface FastEthernet0/2
  description PC-ADM1
  switchport mode access
- switchport access vlan 30
+ switchport access vlan 1
  spanning-tree portfast
  no shutdown
  exit
@@ -74,29 +72,25 @@ interface FastEthernet0/2
 interface FastEthernet0/3
  description PC-ADM2
  switchport mode access
- switchport access vlan 30
+ switchport access vlan 1
  spanning-tree portfast
  no shutdown
  exit
 !
-! --- Yonetim IP VLAN 70 ---
 interface Vlan1
  no ip address
  shutdown
  exit
 !
+! Yonetim: access-uplink tasariminda VLAN70 SVI router'a ulasmaz.
+! Istersen sonra trunk'a gecilir. Simdilik baglanti oncelikli.
 interface Vlan70
  description YONETIM
  ip address 192.168.2.203 255.255.255.224
- no shutdown
+ shutdown
  exit
 !
 ip default-gateway 192.168.2.193
 !
 end
 write memory
-!
-! Kontrol:
-! show vlan brief
-! show interfaces trunk
-! show ip interface brief
