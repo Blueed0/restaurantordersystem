@@ -1,0 +1,183 @@
+! ============================================================
+! 01_RouterRS.txt
+! Cihaz: RouterRS (Cisco 2911)
+! Nasıl: CLI sekmesini aç → enable → bu dosyayı olduğu gibi yapıştır
+! ============================================================
+enable
+configure terminal
+!
+! --- Eski 192.168.10.x / 192.168.11.x ve eski DHCP'yi temizle ---
+no ip dhcp pool WIFI-PASIEN
+no ip dhcp excluded-address 192.168.11.1
+!
+no interface GigabitEthernet0/0.10
+no interface GigabitEthernet0/0.20
+no interface GigabitEthernet0/0.30
+no interface GigabitEthernet0/0.40
+no interface GigabitEthernet0/0.50
+no interface GigabitEthernet0/0.60
+no interface GigabitEthernet0/0.70
+no interface GigabitEthernet0/0.80
+!
+interface GigabitEthernet0/0
+ no ip address
+ no shutdown
+ exit
+!
+! --- Temel ayarlar (şart 3) ---
+hostname RouterRS
+enable secret Hospital2026
+service password-encryption
+no ip domain-lookup
+ip domain-name hastane.local
+!
+username admin privilege 15 secret Hospital2026
+!
+banner motd #
+============================================
+ Sehir Hastanesi - Grup 2
+ Yetkisiz erisim yasaktir.
+============================================
+#
+!
+! SSH anahtari: Packet Tracer sorarsa modulus icin 1024 yaz.
+crypto key generate rsa general-keys modulus 1024
+!
+line console 0
+ password Hospital2026
+ login
+ logging synchronous
+ exec-timeout 0 0
+ exit
+!
+line vty 0 4
+ login local
+ transport input ssh
+ password Hospital2026
+ exec-timeout 5 0
+ exit
+!
+! --- DHCP excluded: her havuzda ilk 9 adres ---
+ip dhcp excluded-address 192.168.2.1 192.168.2.9
+ip dhcp excluded-address 192.168.2.33 192.168.2.41
+ip dhcp excluded-address 192.168.2.65 192.168.2.73
+ip dhcp excluded-address 192.168.2.97 192.168.2.105
+ip dhcp excluded-address 192.168.2.129 192.168.2.137
+ip dhcp excluded-address 192.168.2.161 192.168.2.169
+ip dhcp excluded-address 192.168.2.193 192.168.2.201
+ip dhcp excluded-address 192.168.2.225 192.168.2.233
+!
+! --- 8 DHCP havuzu (VLAN 70 pratikte statik kullanilir) ---
+ip dhcp pool DOKTER
+ network 192.168.2.0 255.255.255.224
+ default-router 192.168.2.1
+ dns-server 192.168.2.194
+ domain-name hastane.local
+!
+ip dhcp pool PERAWAT
+ network 192.168.2.32 255.255.255.224
+ default-router 192.168.2.33
+ dns-server 192.168.2.194
+ domain-name hastane.local
+!
+ip dhcp pool ADMIN
+ network 192.168.2.64 255.255.255.224
+ default-router 192.168.2.65
+ dns-server 192.168.2.194
+ domain-name hastane.local
+!
+ip dhcp pool LAB
+ network 192.168.2.96 255.255.255.224
+ default-router 192.168.2.97
+ dns-server 192.168.2.194
+ domain-name hastane.local
+!
+ip dhcp pool APOTEK
+ network 192.168.2.128 255.255.255.224
+ default-router 192.168.2.129
+ dns-server 192.168.2.194
+ domain-name hastane.local
+!
+ip dhcp pool CCTV
+ network 192.168.2.160 255.255.255.224
+ default-router 192.168.2.161
+ dns-server 192.168.2.194
+ domain-name hastane.local
+!
+ip dhcp pool SERVER
+ network 192.168.2.192 255.255.255.224
+ default-router 192.168.2.193
+ dns-server 192.168.2.194
+ domain-name hastane.local
+!
+ip dhcp pool WIFI
+ network 192.168.2.224 255.255.255.224
+ default-router 192.168.2.225
+ dns-server 192.168.2.194
+ domain-name hastane.local
+!
+! --- Router-on-a-stick: 8 alt arayuz ---
+interface GigabitEthernet0/0.10
+ description VLAN10-DOKTER-192.168.2.0/27
+ encapsulation dot1Q 10
+ ip address 192.168.2.1 255.255.255.224
+ no shutdown
+ exit
+!
+interface GigabitEthernet0/0.20
+ description VLAN20-PERAWAT-192.168.2.32/27
+ encapsulation dot1Q 20
+ ip address 192.168.2.33 255.255.255.224
+ no shutdown
+ exit
+!
+interface GigabitEthernet0/0.30
+ description VLAN30-ADMIN-192.168.2.64/27
+ encapsulation dot1Q 30
+ ip address 192.168.2.65 255.255.255.224
+ no shutdown
+ exit
+!
+interface GigabitEthernet0/0.40
+ description VLAN40-LAB-192.168.2.96/27
+ encapsulation dot1Q 40
+ ip address 192.168.2.97 255.255.255.224
+ no shutdown
+ exit
+!
+interface GigabitEthernet0/0.50
+ description VLAN50-APOTEK-192.168.2.128/27
+ encapsulation dot1Q 50
+ ip address 192.168.2.129 255.255.255.224
+ no shutdown
+ exit
+!
+interface GigabitEthernet0/0.60
+ description VLAN60-CCTV-192.168.2.160/27
+ encapsulation dot1Q 60
+ ip address 192.168.2.161 255.255.255.224
+ no shutdown
+ exit
+!
+interface GigabitEthernet0/0.70
+ description VLAN70-SERVER-192.168.2.192/27
+ encapsulation dot1Q 70
+ ip address 192.168.2.193 255.255.255.224
+ no shutdown
+ exit
+!
+interface GigabitEthernet0/0.80
+ description VLAN80-WIFI-192.168.2.224/27
+ encapsulation dot1Q 80
+ ip address 192.168.2.225 255.255.255.224
+ no shutdown
+ exit
+!
+end
+write memory
+!
+! Kontrol:
+! show ip interface brief
+! show ip dhcp pool
+! show ip dhcp binding
+! show running-config

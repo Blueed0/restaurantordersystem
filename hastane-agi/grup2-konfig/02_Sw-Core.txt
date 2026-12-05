@@ -1,0 +1,145 @@
+! ============================================================
+! 02_Sw-Core.txt
+! Cihaz: Sw-Core (2960-24TT)
+! Nasıl: CLI → enable → olduğu gibi yapıştır
+! Not: Bolum switch baglantilari TRUNK, AP access VLAN 80
+! ============================================================
+enable
+configure terminal
+!
+hostname Sw-Core
+enable secret Hospital2026
+service password-encryption
+no ip domain-lookup
+!
+username admin privilege 15 secret Hospital2026
+!
+banner motd #
+============================================
+ Sehir Hastanesi - Sw-Core - Grup 2
+ Yetkisiz erisim yasaktir.
+============================================
+#
+!
+line console 0
+ password Hospital2026
+ login
+ logging synchronous
+ exec-timeout 0 0
+ exit
+!
+line vty 0 15
+ password Hospital2026
+ login local
+ transport input telnet
+ exec-timeout 5 0
+ exit
+!
+! --- 8 VLAN ---
+vlan 10
+ name DOKTER
+vlan 20
+ name PERAWAT
+vlan 30
+ name ADMIN
+vlan 40
+ name LAB
+vlan 50
+ name APOTEK
+vlan 60
+ name CCTV
+vlan 70
+ name SERVER
+vlan 80
+ name WIFI
+exit
+!
+! --- Router'a trunk (Gi0/1) ---
+interface GigabitEthernet0/1
+ description TRUNK-RouterRS
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ no shutdown
+ exit
+!
+! --- Bolum switch'lerine trunk ---
+interface FastEthernet0/1
+ description TRUNK-SW-PWR
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ no shutdown
+ exit
+!
+interface FastEthernet0/2
+ description TRUNK-SW-ADM
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ no shutdown
+ exit
+!
+interface FastEthernet0/3
+ description TRUNK-SW-LAB
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ no shutdown
+ exit
+!
+interface FastEthernet0/4
+ description TRUNK-SW-Dokter
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ no shutdown
+ exit
+!
+interface FastEthernet0/5
+ description TRUNK-SW-CCTV
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ no shutdown
+ exit
+!
+interface FastEthernet0/6
+ description TRUNK-SW-APT
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ no shutdown
+ exit
+!
+interface FastEthernet0/8
+ description TRUNK-SW-SRV
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ no shutdown
+ exit
+!
+! --- Access Point access VLAN 80 ---
+interface FastEthernet0/7
+ description ACCESS-AccessPoint0-VLAN80
+ switchport mode access
+ switchport access vlan 80
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+! --- Yonetim IP VLAN 70 ---
+interface Vlan1
+ no ip address
+ shutdown
+ exit
+!
+interface Vlan70
+ description YONETIM
+ ip address 192.168.2.200 255.255.255.224
+ no shutdown
+ exit
+!
+ip default-gateway 192.168.2.193
+!
+end
+write memory
+!
+! Kontrol:
+! show vlan brief
+! show interfaces trunk
+! show cdp neighbors
+! show ip interface brief
