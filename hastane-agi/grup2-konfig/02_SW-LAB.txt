@@ -1,0 +1,96 @@
+! ============================================================
+! 02_SW-LAB.txt
+! Cihaz: SW-LAB
+! Uplink ACCESS (Sw-Core tarafinda dogru VLAN var).
+! Bu switch sadece L2 uzatma; PC portlari da VLAN 1.
+! ============================================================
+enable
+configure terminal
+!
+hostname SW-LAB
+enable secret Hospital2026
+service password-encryption
+no ip domain-lookup
+!
+username admin privilege 15 secret Hospital2026
+!
+banner motd #
+============================================
+ Sehir Hastanesi - SW-LAB - Grup 2
+ Yetkisiz erisim yasaktir.
+============================================
+#
+!
+line console 0
+ password Hospital2026
+ login
+ logging synchronous
+ exec-timeout 0 0
+ exit
+!
+line vty 0 15
+ password Hospital2026
+ login local
+ transport input telnet
+ exec-timeout 5 0
+ exit
+!
+vlan 10
+ name DOKTER
+vlan 20
+ name PERAWAT
+vlan 30
+ name ADMIN
+vlan 40
+ name LAB
+vlan 50
+ name APOTEK
+vlan 60
+ name CCTV
+vlan 70
+ name SERVER
+vlan 80
+ name WIFI
+exit
+!
+interface FastEthernet0/1
+ description UPLINK-Sw-Core
+ switchport mode access
+ switchport access vlan 1
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface FastEthernet0/2
+ description PC-LAB1
+ switchport mode access
+ switchport access vlan 1
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface FastEthernet0/3
+ description PC-LAB2
+ switchport mode access
+ switchport access vlan 1
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface Vlan1
+ no ip address
+ shutdown
+ exit
+!
+! Yonetim: access-uplink tasariminda VLAN70 SVI router'a ulasmaz.
+! Istersen sonra trunk'a gecilir. Simdilik baglanti oncelikli.
+interface Vlan70
+ description YONETIM
+ ip address 192.168.2.204 255.255.255.224
+ shutdown
+ exit
+!
+ip default-gateway 192.168.2.193
+!
+end
+write memory

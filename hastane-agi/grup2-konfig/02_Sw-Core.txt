@@ -1,0 +1,145 @@
+! ============================================================
+! 02_Sw-Core.txt
+! Cihaz: Sw-Core (2960-24TT)
+! Onemli: Bolum switch kablolari ACCESS (orijinal topoloji).
+!         Sadece Gi0/1 (RouterRS) TRUNK.
+! ============================================================
+enable
+configure terminal
+!
+hostname Sw-Core
+enable secret Hospital2026
+service password-encryption
+no ip domain-lookup
+!
+username admin privilege 15 secret Hospital2026
+!
+banner motd #
+============================================
+ Sehir Hastanesi - Sw-Core - Grup 2
+ Yetkisiz erisim yasaktir.
+============================================
+#
+!
+line console 0
+ password Hospital2026
+ login
+ logging synchronous
+ exec-timeout 0 0
+ exit
+!
+line vty 0 15
+ password Hospital2026
+ login local
+ transport input telnet
+ exec-timeout 5 0
+ exit
+!
+vlan 10
+ name DOKTER
+vlan 20
+ name PERAWAT
+vlan 30
+ name ADMIN
+vlan 40
+ name LAB
+vlan 50
+ name APOTEK
+vlan 60
+ name CCTV
+vlan 70
+ name SERVER
+vlan 80
+ name WIFI
+exit
+!
+interface GigabitEthernet0/1
+ description TRUNK-RouterRS
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,30,40,50,60,70,80
+ no shutdown
+ exit
+!
+interface FastEthernet0/1
+ description SW-PWR
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface FastEthernet0/2
+ description SW-ADM
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface FastEthernet0/3
+ description SW-LAB
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface FastEthernet0/4
+ description SW-Dokter
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface FastEthernet0/5
+ description SW-CCTV
+ switchport mode access
+ switchport access vlan 60
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface FastEthernet0/6
+ description SW-APT
+ switchport mode access
+ switchport access vlan 50
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface FastEthernet0/7
+ description AccessPoint0
+ switchport mode access
+ switchport access vlan 80
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface FastEthernet0/8
+ description SW-SRV
+ switchport mode access
+ switchport access vlan 70
+ spanning-tree portfast
+ no shutdown
+ exit
+!
+interface GigabitEthernet0/2
+ shutdown
+ exit
+!
+interface Vlan1
+ no ip address
+ shutdown
+ exit
+!
+interface Vlan70
+ description YONETIM
+ ip address 192.168.2.200 255.255.255.224
+ no shutdown
+ exit
+!
+ip default-gateway 192.168.2.193
+!
+end
+write memory
