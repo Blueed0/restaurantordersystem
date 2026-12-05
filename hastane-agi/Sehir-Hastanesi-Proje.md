@@ -1,7 +1,7 @@
 # Şehir Hastanesi — Grupi 2
 
-Packet Tracer dosyası: `Sehir-Hastanesi.pkt`  
-**Packet Tracer 8.2.0** veya daha yenisiyle aç (8.2.0, 8.2.1, 8.2.2 ve 9).
+Packet Tracer dosyası: `Sehir-Hastanesi-v82.pkt`  
+Bu dosya gerçek bir Packet Tracer **8.2.0** kaydıdır. 8.2.0, 8.2.1, 8.2.2 ve 9 ile açılır. Masaüstündeki eski `Sehir-Hastanesi.pkt` dosyasını kullanma; o dosya 9.0 içindir.
 
 Açınca kip **Realtime** olsun. DHCP için 15–20 saniye bekle. Sığmazsa **View → Zoom Out**.
 
@@ -25,13 +25,13 @@ Tablodaki dört ağ adresi de `192.168.2.0` diye yazılmış. Hepsini aynı anda
 | 30 | SUNUCU | 192.168.2.192/27 | 255.255.255.224 | 192.168.2.193 | SRV-HIS `192.168.2.194`, PC-Test `192.168.2.195` (sabit) |
 | 40 | WIFI | 192.168.2.224/27 | 255.255.255.224 | 192.168.2.225 | AP-WiFi, LAP-WiFi (DHCP) |
 
-DHCP, MSW-Hastane üzerindedir. DNS sunucusu `192.168.2.194`.
+DHCP, R-Hastane router'ındadır. DNS sunucusu `192.168.2.194`.
 
 ## Topoloji
 
 ```
-                    MSW-Hastane
-                    (katman 3, DHCP)
+                    R-Hastane
+                    (router, DHCP)
                           |
                      SW-Hastane ---------------- SW-Klinik
                      |    |    |    |              |      |
@@ -55,7 +55,7 @@ LAP-WiFi kabloyla bağlı değildir. `Hastane-WiFi` ağına kendisi düşer.
 
 CLI `Username:` sorarsa `admin` / `Hospital2026`. Sonra `enable` ve aynı şifre.
 
-Hostname'ler: `MSW-Hastane`, `SW-Hastane`, `SW-Klinik`. Banner metni: `Sehir Hastanesi - Grupi 2`.
+Hostname'ler: `R-Hastane`, `SW-Hastane`, `SW-Klinik`. Banner metni: `Sehir Hastanesi - Grupi 2`.
 
 ## Bağlantı testi
 
@@ -67,11 +67,11 @@ PC'de **Desktop → Command Prompt**. Tarayıcı: **Desktop → Web Browser**.
 4. PC-Klinik'te `ipconfig`. Adres `192.168.2.140` civarı, maske `255.255.255.192`. Sonra `ping 192.168.2.195`.
 5. PC-Test'te `ping 192.168.2.1` ve `ping 192.168.2.129`. Bu, `/27` ağından diğer ağlara çıkışı gösterir.
 6. LAP-WiFi'de `ipconfig`. Adres `192.168.2.230` civarı olmalı. Olmazsa **Desktop → PC Wireless** ekranından `Hastane-WiFi` seç, şifre `WiFi2026`.
-7. MSW-Hastane CLI: `show ip interface brief`, `show ip dhcp binding`, `show vlan brief`.
+7. R-Hastane CLI: `show ip interface brief` ve `show ip dhcp binding`. SW-Hastane'de `show vlan brief`.
 
 ## Olmazsa bakılacak yer
 
 - Adres `0.0.0.0` ise 20 saniye bekle, `ipconfig`i yenile. Hâlâ boşsa PC'de **Desktop → IP Configuration** ve DHCP seçili mi bak.
-- Ping geçide gidiyor, başka VLAN'a gitmiyorsa MSW'de `show ip interface brief` ile Vlan10, Vlan20, Vlan30, Vlan40 `up` olmalı.
+- Ping geçide gidiyor, başka VLAN'a gitmiyorsa R-Hastane'de `show ip interface brief` ile GigabitEthernet0/0/0.10, .20, .30 ve .40 `up` olmalı.
 - Sadece bir PC cevap vermiyorsa kablo ve portun VLAN'ı: SW-Hastane'de `show vlan brief`.
 - Wi-Fi düşmüyorsa dizüstü kablosuz kartı `Hastane-WiFi` / `WiFi2026` ile elle bağlanır. VLAN 40'ı PC-Test ile karıştırma; Wi-Fi adresi `192.168.2.224` ile başlayan aralıktadır.
